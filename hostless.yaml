@@ -1,0 +1,21 @@
+# hostless.yaml — Backend Java Spring Boot (Docker)
+# Le Dockerfile se trouve dans backend/Dockerfile.
+# Le build context est le dossier backend/.
+
+build:
+  system: "docker"
+  dockerfile_path: "./backend/Dockerfile"
+  working_directory: "./backend"
+
+start_command: "java -XX:MaxRAMPercentage=75 -jar /app/app.jar"
+
+scaling:
+  min_cpu: 0.5
+  max_cpu: 1
+  min_memory: 512
+  max_memory: 1024
+
+health_check:
+  path: "/api/health"
+  interval: 30
+  timeout: 10
