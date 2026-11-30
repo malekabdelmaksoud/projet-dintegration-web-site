@@ -1,0 +1,11 @@
+tn\iset\sgs\controller\SgsController$ApplicationInput.class
+tn\iset\sgs\controller\SgsController.class
+tn\iset\sgs\controller\SgsController$OfferInput.class
+tn\iset\sgs\repository\InternshipOfferRepository.class
+tn\iset\sgs\entity\InternshipOffer.class
+tn\iset\sgs\controller\SgsController$DecisionInput.class
+tn\iset\sgs\entity\InternshipApplication.class
+tn\iset\sgs\repository\InternshipApplicationRepository.class
+tn\iset\sgs\entity\Company.class
+tn\iset\sgs\repository\CompanyRepository.class
+tn\iset\sgs\SgsApplication.class

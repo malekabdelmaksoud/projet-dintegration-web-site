@@ -23,7 +23,21 @@ public class SgsController {
   @GetMapping("/companies") public List<Company> companies(){return companies.findAll();}
   @PostMapping("/companies") public Company addCompany(@Valid @RequestBody Company c){return companies.save(c);}
 
-  @GetMapping("/offers") public List<InternshipOffer> offers(){return offers.findAll();}
+  @GetMapping("/offers") public List<InternshipOffer> offers(@RequestParam(required=false) String q,@RequestParam(required=false) Long companyId,@RequestParam(required=false) String status){
+    String needle=q==null?"":q.trim().toLowerCase();
+    return offers.findAll().stream()
+      .filter(o->needle.isEmpty()||contains(o.getTitle(),needle)||contains(o.getDescription(),needle)||(o.getCompany()!=null&&contains(o.getCompany().getName(),needle)))
+      .filter(o->companyId==null||(o.getCompany()!=null&&companyId.equals(o.getCompany().getId())))
+      .filter(o->status==null||status.isBlank()||status.equals(o.getStatus()))
+      .toList();
+  }
+  private static boolean contains(String value,String needle){return value!=null&&value.toLowerCase().contains(needle);}
+
+  @PatchMapping("/offers/{id}/status") public InternshipOffer offerStatus(@PathVariable Long id,@RequestBody StatusInput in){
+    InternshipOffer o=offers.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Offre introuvable"));
+    if(!List.of("OUVERTE","FERMEE").contains(in.status())) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Statut d'offre invalide.");
+    o.setStatus(in.status()); return offers.save(o);
+  }
   @PostMapping("/offers") public InternshipOffer addOffer(@Valid @RequestBody OfferInput input){
     Company c=companies.findById(input.companyId()).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Entreprise introuvable"));
     InternshipOffer o=new InternshipOffer(); o.setTitle(input.title()); o.setDescription(input.description());
@@ -54,4 +68,5 @@ public class SgsController {
   public record OfferInput(String title,String description,LocalDate deadline,Long companyId){}
   public record ApplicationInput(String studentName,String studentEmail,String subject,LocalDate startDate,LocalDate endDate,Long offerId){}
   public record DecisionInput(String status,String comment){}
+  public record StatusInput(String status){}
 }
