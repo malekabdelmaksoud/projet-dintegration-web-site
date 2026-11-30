@@ -2,6 +2,7 @@ package tn.iset.sgs.service;
 
 import tn.iset.sgs.entity.*;
 import tn.iset.sgs.repository.*;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,7 +29,7 @@ public class InternshipService {
   private static final BigDecimal PROFESSIONAL_WEIGHT = new BigDecimal("0.40");
   private static final long MAX_REPORT_BYTES = 10L * 1024 * 1024;
   private static final Set<String> REPORT_EXTENSIONS = Set.of("pdf", "doc", "docx");
-  private static final Path REPORT_DIR = Path.of("uploads", "reports");
+  private final Path reportDir;
 
   public record EvaluationInput(String evaluatorType, Integer technical, Integer autonomy,
                                 Integer communication, Integer report, String comment) {}
@@ -39,11 +40,13 @@ public class InternshipService {
   private final EvaluationRepository evaluations;
 
   public InternshipService(InternshipRepository internships, InternshipApplicationRepository applications,
-                           JournalEntryRepository journal, EvaluationRepository evaluations) {
+                           JournalEntryRepository journal, EvaluationRepository evaluations,
+                           @Value("${app.upload.dir:uploads/reports}") String uploadDir) {
     this.internships = internships;
     this.applications = applications;
     this.journal = journal;
     this.evaluations = evaluations;
+    this.reportDir = Path.of(uploadDir);
   }
 
   // ---------- Lecture ----------
@@ -169,9 +172,9 @@ public class InternshipService {
 
     String stored = "internship-" + id + "-" + System.currentTimeMillis() + "." + ext.toLowerCase();
     try {
-      Files.createDirectories(REPORT_DIR);
-      Files.copy(file.getInputStream(), REPORT_DIR.resolve(stored), StandardCopyOption.REPLACE_EXISTING);
-      if (i.getReportStoredName() != null) Files.deleteIfExists(REPORT_DIR.resolve(i.getReportStoredName()));
+      Files.createDirectories(reportDir);
+      Files.copy(file.getInputStream(), reportDir.resolve(stored), StandardCopyOption.REPLACE_EXISTING);
+      if (i.getReportStoredName() != null) Files.deleteIfExists(reportDir.resolve(i.getReportStoredName()));
     } catch (IOException ex) {
       throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Enregistrement du fichier impossible.");
     }
@@ -186,7 +189,7 @@ public class InternshipService {
   public Path reportPath(Long id) {
     Internship i = get(id);
     if (i.getReportStoredName() == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Aucun rapport déposé");
-    Path p = REPORT_DIR.resolve(i.getReportStoredName());
+    Path p = reportDir.resolve(i.getReportStoredName());
     if (!Files.exists(p)) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Fichier introuvable");
     return p;
   }

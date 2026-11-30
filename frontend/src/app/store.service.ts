@@ -35,7 +35,7 @@ export class Store {
       this.version.update((v) => v + 1);
       this.error.set('');
     } catch {
-      this.error.set('Impossible de contacter le backend. Démarrez Spring Boot sur le port 8080.');
+      this.error.set("Impossible de contacter le backend. Vérifiez que l'API est démarrée et accessible.");
     }
   }
 

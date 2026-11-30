@@ -1,0 +1,10 @@
+target/
+data/
+uploads/
+.git
+.gitignore
+*.md
+*.mv.db
+*.log
+.env
+.env.*

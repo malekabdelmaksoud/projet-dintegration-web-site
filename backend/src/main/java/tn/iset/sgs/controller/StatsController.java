@@ -15,7 +15,7 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/stats")
-@CrossOrigin(origins = "http://localhost:5173")
+
 public class StatsController {
   private static final List<String> APPLICATION_STATUSES = List.of("BROUILLON", "EN_ATTENTE", "A_COMPLETER", "ACCEPTEE", "REFUSEE");
   private static final List<String> INTERNSHIP_STATUSES = List.of("PREVU", "EN_COURS", "RAPPORT_DEPOSE", "CLOTURE");

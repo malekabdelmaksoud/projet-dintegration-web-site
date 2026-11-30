@@ -1,0 +1,28 @@
+# Backend
+backend/target/
+backend/data/
+backend/uploads/
+*.mv.db
+*.trace.db
+*.jar
+*.war
+
+# Frontend
+node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/out-tsc/
+
+# Secrets et environnement
+.env
+.env.*
+*.pem
+*.key
+
+# IDE / système
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+*.log
